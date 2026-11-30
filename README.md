@@ -35,7 +35,19 @@ python tools/make_icons.py          # only when brand.json colours/letters chang
 python tools/rebrand.py             # upstream/ -> apps/
 .\tools\build.ps1                   # builds the launcher and all four apps (release)
 python tools/package.py             # -> dist/
+python tools/release.py             # -> GitHub releases (needs `gh auth login`)
 ```
+
+## GitHub
+
+| Repo | What's in it |
+|---|---|
+| [TheRevolutionists/lyfe-studio](https://github.com/TheRevolutionists/lyfe-studio) | this folder (tools, patches, launcher). Releases: `LyfeStudioSetup.exe` and the offline bundle |
+| [lyfe-write](https://github.com/TheRevolutionists/lyfe-write), [lyfe-pdf](https://github.com/TheRevolutionists/lyfe-pdf), [lyfe-film](https://github.com/TheRevolutionists/lyfe-film), [lyfe-mail](https://github.com/TheRevolutionists/lyfe-mail) | the rebranded source in `apps/<id>` (its own git repo). Releases: `<id>-windows-x64.zip`, which the launcher installs |
+
+After a rebrand, commit and push each `apps/<id>` (`git -C apps/lyfe-pdf commit -am "..."` then `push`),
+bump the version if you want a new release, then run `package.py` and `release.py`.
+Commits use the GitHub no-reply address, so no personal email goes public.
 
 ## Pulling in upstream updates
 
@@ -68,4 +80,5 @@ If a patch no longer matches, `rebrand.py` stops and names the file and pattern.
 - Lyfe Mail's Microsoft 365 sign-in uses UCS Labs' Azure app registration. We need our own before release.
 - Translations: the interface is English-only until the craft-i18n catalogs are rebranded too.
 - No code signing yet. Windows SmartScreen will warn on first run.
-- No GitHub releases yet, so the launcher installs from the bundled `packages/` folder only.
+- The launcher doesn't update itself yet. Download a newer LyfeStudioSetup.exe to update it.
+- Some upstream docs and screenshots in the app repos still show the original Craft names.

@@ -16,6 +16,9 @@ $env:CARGO_ENCODED_RUSTFLAGS = (@(
     "--remap-path-prefix=$env:USERPROFILE\.rustup=/rustup",
     "--remap-path-prefix=$env:USERPROFILE=/home"
 ) -join [char]0x1f)
+# The same for C code some crates compile with MSVC (aws-lc's __FILE__ strings): trim the profile folder.
+$env:CFLAGS = "/d1trimfile:$env:USERPROFILE\"
+$env:CXXFLAGS = $env:CFLAGS
 $apps = @(
     @{ id = "lyfe-write"; pkg = "wordcraft" },
     @{ id = "lyfe-pdf";   pkg = "pdfcraft" },
