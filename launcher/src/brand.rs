@@ -10,12 +10,6 @@ pub struct Suite {
     pub releases_repo: String,
 }
 
-impl Suite {
-    pub fn owner(&self) -> &str {
-        self.releases_repo.split('/').next().unwrap_or("")
-    }
-}
-
 #[derive(Deserialize, Clone)]
 pub struct App {
     pub id: String,
@@ -23,8 +17,13 @@ pub struct App {
     pub tagline: String,
     /// The upstream program's file stem: its exe is `<upstream>.exe`.
     pub upstream: String,
-    pub upstream_name: String,
     pub colors: [String; 2],
+    /// File types it opens (`.pdf`), registered with Windows on install.
+    #[serde(default)]
+    pub extensions: Vec<String>,
+    /// What Windows calls those files ("PDF Document").
+    #[serde(default)]
+    pub file_kind: String,
 }
 
 impl App {

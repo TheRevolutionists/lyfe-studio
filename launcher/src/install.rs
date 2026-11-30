@@ -5,9 +5,12 @@
 //!   apps\<id>\               one folder per app: its exe, licence files, install.json
 //!   settings.json            where the bundled packages folder was (for offline installs)
 //!
-//! A package is `<id>-windows-x64.zip` holding the app's files at the top level. It comes from,
-//! in order: a `packages` folder next to the launcher (the offline bundle), the packages folder
-//! remembered when the launcher was installed, or the latest GitHub release of `<owner>/<id>`.
+//! Everything is published as one GitHub release of the suite repo (`releases_repo`):
+//!   LyfeStudioSetup.exe        this launcher (the only thing people download)
+//!   <id>-windows-x64.zip       each app, which the launcher downloads itself
+//!   versions.json              {"lyfe-studio": "0.2.0", "lyfe-pdf": "0.23.1", ...}: what's newest
+//! Each file has a `.sha256` beside it. A `packages` folder next to the launcher (developer
+//! builds from tools/package.py) is used instead of downloading when it's there.
 
 use std::fs;
 use std::io::{Read, Write};
@@ -57,7 +60,8 @@ pub fn installed(app: &App) -> Option<Installed> {
         return None;
     }
     let text = fs::read_to_string(app_dir(app).join("install.json")).ok()?;
-    serde_json::from_str(&text).ok()
+    // Tolerate a UTF-8 byte-order mark (Notepad and PowerShell 5 write one).
+    serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -132,10 +136,12 @@ pub fn install(app: &App, suite: &Suite, report: &dyn Fn(Progress)) -> Result<()
     if let Some(dir) = start_menu_dir() {
         shortcut(&dir.join(format!("{}.lnk", app.name)), &app_exe(app))?;
     }
+    register_files(app).map_err(|e| format!("Installed, but Windows didn't take its file types: {e}"))?;
     Ok(())
 }
 
 pub fn uninstall(app: &App) -> Result<(), String> {
+    unregister_files(app);
     fs::remove_dir_all(app_dir(app)).map_err(|e| format!("Close {} first, then try again. ({e})", app.name))?;
     if let Some(dir) = start_menu_dir() {
         let _ = fs::remove_file(dir.join(format!("{}.lnk", app.name)));
@@ -158,41 +164,191 @@ fn local_package(app: &App) -> Option<PathBuf> {
     dirs.into_iter().map(|d| d.join(&name)).find(|p| p.is_file())
 }
 
+/// The latest suite release: its files by name, and versions.json.
+pub struct Latest {
+    assets: Vec<(String, String)>,
+    pub versions: std::collections::HashMap<String, String>,
+}
+
+impl Latest {
+    fn url(&self, name: &str) -> Option<&str> {
+        self.assets.iter().find(|(n, _)| n == name).map(|(_, u)| u.as_str())
+    }
+}
+
+/// Ask GitHub for the newest Lyfe Studio release.
+pub fn latest(suite: &Suite) -> Result<Latest, String> {
+    let url = format!("https://api.github.com/repos/{}/releases/latest", suite.releases_repo);
+    let release: serde_json::Value = match http().get(&url).header("Accept", "application/vnd.github+json").call() {
+        Ok(mut r) => r.body_mut().read_json().map_err(|e| e.to_string())?,
+        Err(ureq::Error::StatusCode(404)) => return Err("Lyfe Studio hasn't been released yet.".into()),
+        Err(e) => return Err(format!("Couldn't reach GitHub: {e}")),
+    };
+    let assets: Vec<(String, String)> = release["assets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|a| Some((a["name"].as_str()?.to_string(), a["browser_download_url"].as_str()?.to_string())))
+        .collect();
+    let mut latest = Latest { assets, versions: Default::default() };
+    if let Some(u) = latest.url("versions.json") {
+        let text = http().get(u).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?;
+        latest.versions = serde_json::from_str(&text).unwrap_or_default();
+    }
+    Ok(latest)
+}
+
+/// `a` is a newer version than `b` (dotted numbers: 0.23.1 > 0.9.0).
+pub fn newer(a: &str, b: &str) -> bool {
+    let parts = |v: &str| v.trim_start_matches('v').split('.').map(|p| p.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
+    parts(a) > parts(b)
+}
+
+/// Download `name` from the release and check it against `name.sha256`.
+fn fetch_asset(latest: &Latest, name: &str, label: &str, report: &dyn Fn(Progress)) -> Result<(Vec<u8>, String), String> {
+    let url = latest.url(name).ok_or_else(|| format!("The latest Lyfe Studio release has no {name}."))?.to_string();
+    report(Progress::Working(format!("Downloading {label}…")));
+    let bytes = download(&url, report)?;
+    if let Some(sum_url) = latest.url(&format!("{name}.sha256")) {
+        let expected = http().get(sum_url).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?;
+        let expected = expected.split_whitespace().next().unwrap_or("").to_lowercase();
+        if expected != hex(&Sha256::digest(&bytes)) {
+            return Err("The download didn't match its checksum, so it wasn't installed.".into());
+        }
+    }
+    Ok((bytes, url))
+}
+
 fn fetch_package(app: &App, suite: &Suite, report: &dyn Fn(Progress)) -> Result<(Vec<u8>, String, String), String> {
     if let Some(path) = local_package(app) {
         let bytes = fs::read(&path).map_err(|e| e.to_string())?;
         let version = zip_text(&bytes, "version.txt").unwrap_or_else(|| "local".into());
         return Ok((bytes, version.trim().to_string(), path.display().to_string()));
     }
+    report(Progress::Working("Checking for the latest version…".into()));
+    let latest = latest(suite)?;
+    let (bytes, url) = fetch_asset(&latest, &package_name(app), &app.name, report)?;
+    let version = zip_text(&bytes, "version.txt")
+        .map(|v| v.trim().to_string())
+        .or_else(|| latest.versions.get(&app.id).cloned())
+        .unwrap_or_default();
+    Ok((bytes, version, url))
+}
 
-    let repo = format!("{}/{}", suite.owner(), app.id);
-    report(Progress::Working(format!("Checking {repo} for a release…")));
-    let url = format!("https://api.github.com/repos/{repo}/releases/latest");
-    let release: serde_json::Value = match http().get(&url).header("Accept", "application/vnd.github+json").call() {
-        Ok(mut r) => r.body_mut().read_json().map_err(|e| e.to_string())?,
-        Err(ureq::Error::StatusCode(404)) => {
-            return Err(format!("{} hasn't been released yet. (No release at github.com/{repo}.)", app.name));
-        }
-        Err(e) => return Err(format!("Couldn't reach GitHub: {e}")),
-    };
-    let tag = release["tag_name"].as_str().unwrap_or("").trim_start_matches('v').to_string();
-    let assets = release["assets"].as_array().cloned().unwrap_or_default();
-    let name = package_name(app);
-    let find = |n: &str| assets.iter().find(|a| a["name"].as_str() == Some(n)).and_then(|a| a["browser_download_url"].as_str()).map(str::to_string);
-    let zip_url = find(&name).ok_or_else(|| format!("The latest {} release has no {name}.", app.name))?;
-    let sum_url = find(&format!("{name}.sha256"));
+/// Replace this launcher with the newest LyfeStudioSetup.exe. Windows lets a running program be
+/// renamed, so the old one steps aside as `.old` (deleted on the next start).
+pub fn update_launcher(suite: &Suite, report: &dyn Fn(Progress)) -> Result<PathBuf, String> {
+    let latest = latest(suite)?;
+    let (bytes, _) = fetch_asset(&latest, "LyfeStudioSetup.exe", "Lyfe Studio", report)?;
+    let me = std::env::current_exe().map_err(|e| e.to_string())?;
+    let new = me.with_extension("new");
+    let old = me.with_extension("old");
+    fs::write(&new, &bytes).map_err(|e| format!("Couldn't save the update: {e}"))?;
+    let _ = fs::remove_file(&old);
+    fs::rename(&me, &old).map_err(|e| format!("Couldn't replace Lyfe Studio: {e}"))?;
+    if let Err(e) = fs::rename(&new, &me) {
+        let _ = fs::rename(&old, &me);
+        return Err(format!("Couldn't replace Lyfe Studio: {e}"));
+    }
+    Ok(me)
+}
 
-    report(Progress::Working(format!("Downloading {} {tag}…", app.name)));
-    let bytes = download(&zip_url, report)?;
-    if let Some(sum_url) = sum_url {
-        let expected = http().get(&sum_url).call().map_err(|e| e.to_string())?.body_mut().read_to_string().map_err(|e| e.to_string())?;
-        let expected = expected.split_whitespace().next().unwrap_or("").to_lowercase();
-        let actual = hex(&Sha256::digest(&bytes));
-        if expected != actual {
-            return Err("The download didn't match its checksum, so it wasn't installed.".into());
+/// Remove what a previous self-update left behind.
+pub fn clean_old_launcher() {
+    if let Ok(me) = std::env::current_exe() {
+        let _ = fs::remove_file(me.with_extension("old"));
+    }
+}
+
+/// The app that opens files like `path`, by extension.
+pub fn app_for_file<'a>(apps: &'a [App], path: &Path) -> Option<&'a App> {
+    let ext = format!(".{}", path.extension()?.to_str()?.to_lowercase());
+    apps.iter().find(|a| a.extensions.iter().any(|e| *e == ext))
+}
+
+pub fn open_file(app: &App, path: &Path) -> Result<(), String> {
+    Command::new(app_exe(app)).arg(path).current_dir(app_dir(app)).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Tell Windows this app can open its file types, so it's listed under "Open with" and in
+/// Settings > Default apps. It never takes the default from another program: Windows only lets
+/// the user choose that. Per-user (HKCU), so no admin rights are needed.
+#[cfg(windows)]
+pub fn register_files(app: &App) -> std::io::Result<()> {
+    use winreg::RegKey;
+    use winreg::enums::HKEY_CURRENT_USER;
+    if app.extensions.is_empty() {
+        return Ok(());
+    }
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let exe = app_exe(app).display().to_string();
+    let command = format!("\"{exe}\" \"%1\"");
+    let prog_id = format!("LyfeStudio.{}", app.id);
+
+    let (prog, _) = hkcu.create_subkey(format!(r"Software\Classes\{prog_id}"))?;
+    prog.set_value("", &format!("{} ({})", app.file_kind, app.name))?;
+    prog.create_subkey("DefaultIcon")?.0.set_value("", &format!("\"{exe}\",0"))?;
+    prog.create_subkey(r"shell\open\command")?.0.set_value("", &command)?;
+
+    let (application, _) = hkcu.create_subkey(format!(r"Software\Classes\Applications\{}.exe", app.upstream))?;
+    application.set_value("FriendlyAppName", &app.name)?;
+    application.create_subkey(r"shell\open\command")?.0.set_value("", &command)?;
+    let (types, _) = application.create_subkey("SupportedTypes")?;
+
+    let caps_path = format!(r"Software\Lyfe Studio\{}\Capabilities", app.id);
+    let (caps, _) = hkcu.create_subkey(&caps_path)?;
+    caps.set_value("ApplicationName", &app.name)?;
+    caps.set_value("ApplicationDescription", &app.tagline)?;
+    let (assoc, _) = caps.create_subkey("FileAssociations")?;
+
+    for ext in &app.extensions {
+        hkcu.create_subkey(format!(r"Software\Classes\{ext}\OpenWithProgids"))?.0.set_value(&prog_id, &"")?;
+        types.set_value(ext, &"")?;
+        assoc.set_value(ext, &prog_id)?;
+    }
+    hkcu.create_subkey(r"Software\RegisteredApplications")?.0.set_value(&app.name, &caps_path)?;
+    notify_shell();
+    Ok(())
+}
+
+#[cfg(windows)]
+pub fn unregister_files(app: &App) {
+    use winreg::RegKey;
+    use winreg::enums::{HKEY_CURRENT_USER, KEY_ALL_ACCESS};
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let prog_id = format!("LyfeStudio.{}", app.id);
+    let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\{prog_id}"));
+    let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\Applications\{}.exe", app.upstream));
+    let _ = hkcu.delete_subkey_all(format!(r"Software\Lyfe Studio\{}", app.id));
+    if let Ok(k) = hkcu.open_subkey_with_flags(r"Software\RegisteredApplications", KEY_ALL_ACCESS) {
+        let _ = k.delete_value(&app.name);
+    }
+    for ext in &app.extensions {
+        if let Ok(k) = hkcu.open_subkey_with_flags(format!(r"Software\Classes\{ext}\OpenWithProgids"), KEY_ALL_ACCESS) {
+            let _ = k.delete_value(&prog_id);
         }
     }
-    Ok((bytes, tag, zip_url))
+    notify_shell();
+}
+
+#[cfg(not(windows))]
+pub fn register_files(_: &App) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn unregister_files(_: &App) {}
+
+/// Ask Explorer to reload file associations (SHChangeNotify with SHCNE_ASSOCCHANGED).
+#[cfg(windows)]
+fn notify_shell() {
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHChangeNotify(event: i32, flags: u32, item1: *const core::ffi::c_void, item2: *const core::ffi::c_void);
+    }
+    // SAFETY: documented Win32 call; SHCNE_ASSOCCHANGED takes null items.
+    // SHCNF_IDLIST | SHCNF_FLUSHNOWAIT: don't wait for every window to answer.
+    unsafe { SHChangeNotify(0x0800_0000, 0x2000, std::ptr::null(), std::ptr::null()) };
 }
 
 fn http() -> ureq::Agent {

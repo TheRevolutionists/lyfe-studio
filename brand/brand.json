@@ -15,7 +15,23 @@
       "name": "Lyfe Write",
       "tagline": "Write documents",
       "glyph": "W",
-      "colors": ["#4f8df7", "#6c4fe0"]
+      "colors": [
+        "#4f8df7",
+        "#6c4fe0"
+      ],
+      "extensions": [
+        ".doc",
+        ".docm",
+        ".docx",
+        ".dot",
+        ".dotm",
+        ".dotx",
+        ".md",
+        ".odt",
+        ".rtf",
+        ".txt"
+      ],
+      "file_kind": "Document"
     },
     {
       "upstream": "pdfcraft",
@@ -25,7 +41,14 @@
       "name": "Lyfe PDF",
       "tagline": "Read, sign and edit PDFs",
       "glyph": "P",
-      "colors": ["#ff6a8b", "#c2185b"]
+      "colors": [
+        "#ff6a8b",
+        "#c2185b"
+      ],
+      "extensions": [
+        ".pdf"
+      ],
+      "file_kind": "PDF Document"
     },
     {
       "upstream": "filmcraft",
@@ -35,7 +58,12 @@
       "name": "Lyfe Film",
       "tagline": "Edit video",
       "glyph": "F",
-      "colors": ["#a78bfa", "#7c3aed"]
+      "colors": [
+        "#a78bfa",
+        "#7c3aed"
+      ],
+      "extensions": [],
+      "file_kind": "Video project"
     },
     {
       "upstream": "mailcraft",
@@ -45,7 +73,17 @@
       "name": "Lyfe Mail",
       "tagline": "Mail, calendar and contacts",
       "glyph": "M",
-      "colors": ["#2dd4bf", "#2563eb"]
+      "colors": [
+        "#2dd4bf",
+        "#2563eb"
+      ],
+      "extensions": [
+        ".eml",
+        ".ics",
+        ".mbox",
+        ".vcf"
+      ],
+      "file_kind": "Email file"
     }
   ]
 }

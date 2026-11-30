@@ -290,6 +290,11 @@ def main(ids: list[str]) -> None:
             continue
         src = ROOT / "upstream" / app["upstream"]
         dst = ROOT / "apps" / app["id"]
+        # apps/<id> is now the app's own code (edited by hand, pushed to TheRevolutionists/<id>).
+        # Rebuilding it from upstream would throw those edits away, so that takes --force.
+        if (dst / ".git").exists() and not FORCE:
+            print(f"{app['name']:<11} skipped: apps/{app['id']} is the app's own code now (use --force to rebuild it from upstream)")
+            continue
         copy_tree(src, dst)
         gone = remove_trademarks(dst)
         renamed = rename_paths(dst)
@@ -301,5 +306,7 @@ def main(ids: list[str]) -> None:
               f"trademarks removed {gone or '-'}, patches {patches or '-'}")
 
 
+FORCE = "--force" in sys.argv
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != "--force"])

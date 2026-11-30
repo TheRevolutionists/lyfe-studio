@@ -1,4 +1,4 @@
-"""Build the download: dist/Lyfe Studio/ (launcher + packages/) and dist/LyfeStudio-windows-x64.zip.
+"""Build dist/Lyfe Studio/: the launcher and packages/ (one zip per app), for tools/release.py.
 
 Each app's package is packages/<id>-windows-x64.zip holding <upstream>.exe, the licence and
 notice files its upstream Windows installer ships, and version.txt. The launcher installs from
@@ -73,13 +73,6 @@ def main() -> None:
             z.writestr("version.txt", version)
         print(f"{app['name']}: {dest.name} ({dest.stat().st_size // (1 << 20)} MB, version {version})")
 
-    (OUT / "README.txt").write_text(
-        "Lyfe Studio\r\n\r\nOpen \"Lyfe Studio.exe\" and press Install to add it to your PC, then install\r\n"
-        "the apps you want. Keep the packages folder next to it to install without internet.\r\n",
-        encoding="utf-8",
-    )
-    archive = shutil.make_archive(str(DIST / "LyfeStudio-windows-x64"), "zip", DIST, "Lyfe Studio")
-    print("download:", archive, f"({Path(archive).stat().st_size // (1 << 20)} MB)")
 
 
 if __name__ == "__main__":
