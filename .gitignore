@@ -1,0 +1,7 @@
+/upstream/
+/apps/
+/target/
+/dist/
+/launcher/target/
+__pycache__/
+/apps/.*.git/

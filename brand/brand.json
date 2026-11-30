@@ -1,0 +1,51 @@
+{
+  "suite": {
+    "name": "Lyfe Studio",
+    "publisher": "Lyfe Sync",
+    "bundle_prefix": "com.lyfesync.",
+    "website": "https://lyfesynch.com",
+    "releases_repo": "TheRevolutionists/lyfe-studio"
+  },
+  "apps": [
+    {
+      "upstream": "wordcraft",
+      "upstream_name": "WordCraft",
+      "upstream_bundle": "ai.storyteller.wordcraft",
+      "id": "lyfe-write",
+      "name": "Lyfe Write",
+      "tagline": "Write documents",
+      "glyph": "W",
+      "colors": ["#4f8df7", "#6c4fe0"]
+    },
+    {
+      "upstream": "pdfcraft",
+      "upstream_name": "PdfCraft",
+      "upstream_bundle": "ai.storyteller.pdfcraft",
+      "id": "lyfe-pdf",
+      "name": "Lyfe PDF",
+      "tagline": "Read, sign and edit PDFs",
+      "glyph": "P",
+      "colors": ["#ff6a8b", "#c2185b"]
+    },
+    {
+      "upstream": "filmcraft",
+      "upstream_name": "FilmCraft",
+      "upstream_bundle": "ai.storyteller.filmcraft",
+      "id": "lyfe-film",
+      "name": "Lyfe Film",
+      "tagline": "Edit video",
+      "glyph": "F",
+      "colors": ["#a78bfa", "#7c3aed"]
+    },
+    {
+      "upstream": "mailcraft",
+      "upstream_name": "MailCraft",
+      "upstream_bundle": "io.github.billsecond.mailcraft",
+      "id": "lyfe-mail",
+      "name": "Lyfe Mail",
+      "tagline": "Mail, calendar and contacts",
+      "glyph": "M",
+      "colors": ["#2dd4bf", "#2563eb"]
+    }
+  ]
+}
