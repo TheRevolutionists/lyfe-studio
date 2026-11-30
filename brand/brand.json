@@ -31,7 +31,54 @@
         ".rtf",
         ".txt"
       ],
-      "file_kind": "Document"
+      "file_kind": "Document",
+      "exe": "lyfe-write"
+    },
+    {
+      "upstream": "gridcraft",
+      "upstream_name": "GridCraft",
+      "upstream_bundle": "ai.storyteller.gridcraft",
+      "id": "lyfe-sheets",
+      "name": "Lyfe Sheets",
+      "tagline": "Spreadsheets and data",
+      "glyph": "S",
+      "colors": [
+        "#34d399",
+        "#059669"
+      ],
+      "extensions": [
+        ".xlsx",
+        ".xlsm",
+        ".xlsb",
+        ".ods",
+        ".csv",
+        ".tsv"
+      ],
+      "file_kind": "Spreadsheet",
+      "exe": "lyfe-sheets"
+    },
+    {
+      "upstream": "deckcraft",
+      "upstream_name": "DeckCraft",
+      "upstream_bundle": "ai.storyteller.deckcraft",
+      "id": "lyfe-slides",
+      "name": "Lyfe Slides",
+      "tagline": "Presentations and slide shows",
+      "glyph": "Sl",
+      "colors": [
+        "#fdba74",
+        "#ea580c"
+      ],
+      "extensions": [
+        ".pptx",
+        ".potx",
+        ".ppsx",
+        ".ppt",
+        ".pot",
+        ".pps"
+      ],
+      "file_kind": "Presentation",
+      "exe": "lyfe-slides"
     },
     {
       "upstream": "pdfcraft",
@@ -48,7 +95,8 @@
       "extensions": [
         ".pdf"
       ],
-      "file_kind": "PDF Document"
+      "file_kind": "PDF Document",
+      "exe": "lyfe-pdf"
     },
     {
       "upstream": "filmcraft",
@@ -63,7 +111,8 @@
         "#7c3aed"
       ],
       "extensions": [],
-      "file_kind": "Video project"
+      "file_kind": "Video project",
+      "exe": "lyfe-film"
     },
     {
       "upstream": "mailcraft",
@@ -83,7 +132,8 @@
         ".mbox",
         ".vcf"
       ],
-      "file_kind": "Email file"
+      "file_kind": "Email file",
+      "exe": "lyfe-mail"
     }
   ]
 }

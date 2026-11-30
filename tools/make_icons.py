@@ -54,7 +54,7 @@ def tile(size: int, c1: str, c2: str, glyph: str) -> Image.Image:
     white = Image.new("RGBA", (s, s), (255, 255, 255, 255))
     img.paste(white, (0, 0), Image.composite(fade, Image.new("L", (s, s), 0), mask))
 
-    font = ImageFont.truetype(str(FONT), 520)
+    font = ImageFont.truetype(str(FONT), 520 if len(glyph) == 1 else 400)
     axes = font.get_variation_axes()
     font.set_variation_by_axes([800 if a["name"] == b"Weight" else a["maximum"] for a in axes])
     d = ImageDraw.Draw(img)

@@ -8,6 +8,8 @@ UPSTREAM_URL = {
     "pdfcraft": "https://github.com/storytold/pdfcraft",
     "filmcraft": "https://github.com/storytold/filmcraft",
     "mailcraft": "https://github.com/UCSLabs/mailcraft",
+    "gridcraft": "https://github.com/storytold/gridcraft",
+    "deckcraft": "https://github.com/storytold/deckcraft",
 }
 MARK = "<!-- lyfe-studio-header -->"
 

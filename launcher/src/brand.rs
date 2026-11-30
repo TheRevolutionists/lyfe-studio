@@ -15,7 +15,9 @@ pub struct App {
     pub id: String,
     pub name: String,
     pub tagline: String,
-    /// The upstream program's file stem: its exe is `<upstream>.exe`.
+    /// The program's file stem: it is `<exe>.exe` (`lyfe-write.exe`).
+    pub exe: String,
+    /// The program's old stem (`wordcraft`), for copies installed before the rename.
     pub upstream: String,
     pub colors: [String; 2],
     /// File types it opens (`.pdf`), registered with Windows on install.
@@ -36,6 +38,8 @@ impl App {
     pub fn icon_png(&self) -> &'static [u8] {
         match self.id.as_str() {
             "lyfe-write" => include_bytes!("../../brand/icons/lyfe-write/lyfe-write-128.png"),
+            "lyfe-sheets" => include_bytes!("../../brand/icons/lyfe-sheets/lyfe-sheets-128.png"),
+            "lyfe-slides" => include_bytes!("../../brand/icons/lyfe-slides/lyfe-slides-128.png"),
             "lyfe-pdf" => include_bytes!("../../brand/icons/lyfe-pdf/lyfe-pdf-128.png"),
             "lyfe-film" => include_bytes!("../../brand/icons/lyfe-film/lyfe-film-128.png"),
             "lyfe-mail" => include_bytes!("../../brand/icons/lyfe-mail/lyfe-mail-128.png"),

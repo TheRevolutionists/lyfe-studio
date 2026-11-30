@@ -38,7 +38,11 @@ pub fn app_dir(app: &App) -> PathBuf {
 }
 
 pub fn app_exe(app: &App) -> PathBuf {
-    app_dir(app).join(format!("{}.exe", app.upstream))
+    // Copies installed before the programs were renamed still have <upstream>.exe (wordcraft.exe);
+    // they keep working, and updating replaces them with the new name.
+    let new = app_dir(app).join(format!("{}.exe", app.exe));
+    let old = app_dir(app).join(format!("{}.exe", app.upstream));
+    if !new.exists() && old.exists() { old } else { new }
 }
 
 fn start_menu_dir() -> Option<PathBuf> {
@@ -120,7 +124,7 @@ pub fn install(app: &App, suite: &Suite, report: &dyn Fn(Progress)) -> Result<()
     let _ = fs::remove_dir_all(&staging);
     fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
     unzip(&zip_bytes, &staging)?;
-    let exe_name = format!("{}.exe", app.upstream);
+    let exe_name = format!("{}.exe", app.exe);
     if !staging.join(&exe_name).exists() {
         let _ = fs::remove_dir_all(&staging);
         return Err(format!("The package has no {exe_name}."));
@@ -290,7 +294,12 @@ pub fn register_files(app: &App) -> std::io::Result<()> {
     prog.create_subkey("DefaultIcon")?.0.set_value("", &format!("\"{exe}\",0"))?;
     prog.create_subkey(r"shell\open\command")?.0.set_value("", &command)?;
 
-    let (application, _) = hkcu.create_subkey(format!(r"Software\Classes\Applications\{}.exe", app.upstream))?;
+    let exe_name = app_exe(app).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    if exe_name != format!("{}.exe", app.upstream) {
+        // Renamed program: drop the entry the old name left.
+        let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\Applications\{}.exe", app.upstream));
+    }
+    let (application, _) = hkcu.create_subkey(format!(r"Software\Classes\Applications\{exe_name}"))?;
     application.set_value("FriendlyAppName", &app.name)?;
     application.create_subkey(r"shell\open\command")?.0.set_value("", &command)?;
     let (types, _) = application.create_subkey("SupportedTypes")?;
@@ -318,7 +327,9 @@ pub fn unregister_files(app: &App) {
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let prog_id = format!("LyfeStudio.{}", app.id);
     let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\{prog_id}"));
-    let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\Applications\{}.exe", app.upstream));
+    for stem in [&app.exe, &app.upstream] {
+        let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\Applications\{stem}.exe"));
+    }
     let _ = hkcu.delete_subkey_all(format!(r"Software\Lyfe Studio\{}", app.id));
     if let Ok(k) = hkcu.open_subkey_with_flags(r"Software\RegisteredApplications", KEY_ALL_ACCESS) {
         let _ = k.delete_value(&app.name);

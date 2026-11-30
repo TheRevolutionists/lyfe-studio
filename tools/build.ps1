@@ -21,6 +21,8 @@ $env:CFLAGS = "/d1trimfile:$env:USERPROFILE\"
 $env:CXXFLAGS = $env:CFLAGS
 $apps = @(
     @{ id = "lyfe-write"; pkg = "wordcraft" },
+    @{ id = "lyfe-sheets"; pkg = "gridcraft" },
+    @{ id = "lyfe-slides"; pkg = "deckcraft" },
     @{ id = "lyfe-pdf";   pkg = "pdfcraft" },
     @{ id = "lyfe-film";  pkg = "filmcraft" },
     @{ id = "lyfe-mail";  pkg = "mailcraft" }

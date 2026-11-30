@@ -53,6 +53,8 @@ def replacements() -> list[tuple[re.Pattern, str]]:
         # Links first, before the names inside them change.
         (r"https?://(www\.)?getartcraft\.com[^\s\"'<>)\]]*", site),
         (r"https?://discord\.gg/artcraft\b", site),
+        # The same site written as text ("getartcraft.com/apps/gridcraft").
+        (r"\b(www\.)?getartcraft\.com(/[\w/-]*)?", site.split("://", 1)[-1]),
     ]
     for a in APPS:
         rules.append((re.escape(a["upstream_bundle"]) + r"(?![\w-])", SUITE["bundle_prefix"] + a["id"]))

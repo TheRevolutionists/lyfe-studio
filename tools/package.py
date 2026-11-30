@@ -60,7 +60,7 @@ def main() -> None:
 
     for app in BRAND["apps"]:
         app_root = ROOT / "apps" / app["id"]
-        exe = RELEASE / f"{app['upstream']}.exe"
+        exe = RELEASE / f"{app['exe']}.exe"
         if not exe.exists():
             print(f"{app['name']}: not built yet ({exe.name} missing), skipped")
             continue
