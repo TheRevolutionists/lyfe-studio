@@ -40,6 +40,7 @@ impl App {
             "lyfe-write" => include_bytes!("../../brand/icons/lyfe-write/lyfe-write-128.png"),
             "lyfe-sheets" => include_bytes!("../../brand/icons/lyfe-sheets/lyfe-sheets-128.png"),
             "lyfe-slides" => include_bytes!("../../brand/icons/lyfe-slides/lyfe-slides-128.png"),
+            "lyfe-photo" => include_bytes!("../../brand/icons/lyfe-photo/lyfe-photo-128.png"),
             "lyfe-pdf" => include_bytes!("../../brand/icons/lyfe-pdf/lyfe-pdf-128.png"),
             "lyfe-film" => include_bytes!("../../brand/icons/lyfe-film/lyfe-film-128.png"),
             "lyfe-mail" => include_bytes!("../../brand/icons/lyfe-mail/lyfe-mail-128.png"),

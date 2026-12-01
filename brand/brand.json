@@ -81,6 +81,44 @@
       "exe": "lyfe-slides"
     },
     {
+      "upstream": "photocraft",
+      "upstream_name": "PhotoCraft",
+      "upstream_bundle": "ai.storyteller.photocraft",
+      "id": "lyfe-photo",
+      "name": "Lyfe Photo",
+      "tagline": "Edit photos and images",
+      "glyph": "Ph",
+      "colors": [
+        "#38bdf8",
+        "#0c4a6e"
+      ],
+      "extensions": [
+        ".avif",
+        ".bmp",
+        ".exr",
+        ".gif",
+        ".hdr",
+        ".ico",
+        ".jpeg",
+        ".jpg",
+        ".kra",
+        ".krz",
+        ".ora",
+        ".pcraft",
+        ".pdn",
+        ".png",
+        ".psb",
+        ".psd",
+        ".qoi",
+        ".tga",
+        ".tif",
+        ".tiff",
+        ".webp"
+      ],
+      "file_kind": "Image",
+      "exe": "lyfe-photo"
+    },
+    {
       "upstream": "pdfcraft",
       "upstream_name": "PdfCraft",
       "upstream_bundle": "ai.storyteller.pdfcraft",

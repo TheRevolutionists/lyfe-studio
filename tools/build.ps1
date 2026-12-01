@@ -23,6 +23,7 @@ $apps = @(
     @{ id = "lyfe-write"; pkg = "wordcraft" },
     @{ id = "lyfe-sheets"; pkg = "gridcraft" },
     @{ id = "lyfe-slides"; pkg = "deckcraft" },
+    @{ id = "lyfe-photo"; pkg = "photocraft" },
     @{ id = "lyfe-pdf";   pkg = "pdfcraft" },
     @{ id = "lyfe-film";  pkg = "filmcraft" },
     @{ id = "lyfe-mail";  pkg = "mailcraft" }

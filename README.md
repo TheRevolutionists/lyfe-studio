@@ -1,6 +1,6 @@
 # Lyfe Studio
 
-Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe PDF**, **Lyfe Film** and **Lyfe Mail**, installed and
+Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe Photo**, **Lyfe PDF**, **Lyfe Film** and **Lyfe Mail**, installed and
 kept up to date by the **Lyfe Studio** launcher. It's a separate product from the Lyfe Sync web and Android app.
 
 **People download one file:** `LyfeStudioSetup.exe` from the
@@ -44,7 +44,7 @@ no-reply address, so no personal email goes public.
 ## Opening files
 
 When an app is installed, the launcher tells Windows which file types it opens
-(Lyfe PDF: `.pdf`; Lyfe Sheets: `.xlsx` `.xlsm` `.xlsb` `.ods` `.csv` `.tsv`; Lyfe Slides: `.pptx` `.ppt` `.ppsx` `.pps` `.potx` `.pot`; Lyfe Write: `.docx` `.doc` `.rtf` `.odt` `.txt` `.md` and templates;
+(Lyfe PDF: `.pdf`; Lyfe Sheets: `.xlsx` `.xlsm` `.xlsb` `.ods` `.csv` `.tsv`; Lyfe Slides: `.pptx` `.ppt` `.ppsx` `.pps` `.potx` `.pot`; Lyfe Photo: `.psd` `.png` `.jpg` `.webp` `.tiff` and other images; Lyfe Write: `.docx` `.doc` `.rtf` `.odt` `.txt` `.md` and templates;
 Lyfe Mail: `.eml` `.ics` `.mbox` `.vcf`). They then appear under **Open with** and in
 **Settings > Apps > Default apps**. If Lyfe Studio itself is picked to open a file, it passes the
 file to the right app.
@@ -60,6 +60,7 @@ Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE
 | Lyfe Write | [WordCraft](https://github.com/storytold/wordcraft) |
 | Lyfe Sheets | [GridCraft](https://github.com/storytold/gridcraft) |
 | Lyfe Slides | [DeckCraft](https://github.com/storytold/deckcraft) |
+| Lyfe Photo | [PhotoCraft](https://github.com/storytold/photocraft) |
 | Lyfe PDF | [PdfCraft](https://github.com/storytold/pdfcraft) |
 | Lyfe Film | [FilmCraft](https://github.com/storytold/filmcraft) |
 | Lyfe Mail | [MailCraft](https://github.com/UCSLabs/mailcraft) |
@@ -68,7 +69,7 @@ Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE
 `apps/<id>` is each app's own code, it won't overwrite an app unless you pass `--force`, which
 would throw your changes away.
 
-Each program is named after its app: `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`.
+Each program is named after its app: `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-photo.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`.
 
 ## Not done yet
 
