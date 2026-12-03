@@ -38,8 +38,9 @@ def apply(root: Path, app: dict, suite: dict) -> None:
     update = root / "crates" / "net" / "src" / "update.rs"
     owner = suite["releases_repo"].split("/")[0]
     sub_once(update, r'pub const RELEASE_KEYS: \[&str; 2\] = \[[^\]]*\];', 'pub const RELEASE_KEYS: [&str; 2] = ["", ""];')
-    sub_once(update, r'pub const RENAMED: &str = "https://github.com/UCSLabs/mailcraft";',
-             f'pub const RENAMED: &str = "https://github.com/{owner}/{app["id"]}";')
+    ours = f'pub const RENAMED: &str = "https://github.com/{owner}/{app["id"]}";'
+    if ours not in update.read_text(encoding="utf-8"):
+        sub_once(update, r'pub const RENAMED: &str = "https://github.com/UCSLabs/mailcraft";', ours)
 
     server = root / "crates" / "mcp" / "src" / "server.rs"
     text = server.read_text(encoding="utf-8").replace("https://github.com/UCSLabs/mailcraft", suite["website"])

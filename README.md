@@ -41,6 +41,20 @@ then makes a new release, and Lyfe Studio offers to update itself.
 `build.ps1` keeps this computer's folder names out of the programs. Commits use the GitHub
 no-reply address, so no personal email goes public.
 
+## Getting upstream bug fixes
+
+The apps started from open-source projects that keep improving. To bring their newest fixes in
+without losing our changes:
+
+```powershell
+python tools/sync_upstream.py            # or name apps: lyfe-pdf lyfe-film
+```
+
+Each app repo keeps a branch `upstream` holding only the rebranded upstream code; the script updates
+it and merges it into `main`, so git keeps our edits and adds theirs. It reports conflicts if both
+sides changed the same lines. A conflict in `Cargo.lock` is fine: take upstream's copy
+(`git checkout --theirs Cargo.lock`). Then bump each app's version, build, package and release.
+
 ## Opening files
 
 When an app is installed, the launcher tells Windows which file types it opens

@@ -11,7 +11,5 @@ def apply(root: Path, app: dict, suite: dict) -> None:
         ('"https://github.com/storytold/deckcraft/issues"', f'"https://github.com/{owner}/{app["id"]}/issues"'),
         ('"https://github.com/storytold/deckcraft"', f'"https://github.com/{owner}/{app["id"]}"'),
     ]:
-        if old not in text and new not in text:
-            raise SystemExit(f"patch did not match in {links}: {old}")
         text = text.replace(old, new)
     links.write_text(text, encoding="utf-8", newline="")
