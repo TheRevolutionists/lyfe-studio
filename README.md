@@ -1,6 +1,6 @@
 # Lyfe Studio
 
-Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe Photo**, **Lyfe PDF**, **Lyfe Film** and **Lyfe Mail**, installed and
+Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe Photo**, **Lyfe PDF**, **Lyfe Film**, **Lyfe Mail** and **Lyfe Music**, installed and
 kept up to date by the **Lyfe Studio** launcher. It's a separate product from the Lyfe Sync web and Android app.
 
 **People download one file:** `LyfeStudioSetup.exe` from the
@@ -9,7 +9,7 @@ kept up to date by the **Lyfe Studio** launcher. It's a separate product from th
 ## Folders
 
 ```
-apps/<id>/  each app's code. Edit these. Each one is its own repo: TheRevolutionists/<id>
+apps/<id>/  each app's code. Lyfe Music is in this repo. The other apps each have their own repo.
 launcher/   the Lyfe Studio launcher (Rust + egui)
 brand/      brand.json (names, colours, file types) and the icons
 tools/      build.ps1, package.py, release.py (and the one-time rebrand tools)
@@ -65,7 +65,9 @@ file to the right app.
 
 ## Where the apps came from
 
-The apps started as rebranded copies of open-source projects, used under the MIT License or the
+Lyfe Music is an original Rust app. It has four drum tracks, 16 steps, WAV sample import, and stereo WAV export. It starts with a playable beat made from built-in synthesized samples. Export saves one bar at the current tempo, ready to loop. See [Lyfe Music](apps/lyfe-music/README.md) for its sample formats and build commands.
+
+The apps listed below started as rebranded copies of open-source projects, used under the MIT License or the
 Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE-APACHE` and
 `NOTICE` files stay with it, so keep those files.
 

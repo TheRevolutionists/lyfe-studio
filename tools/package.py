@@ -5,8 +5,10 @@ notice files its upstream Windows installer ships, and version.txt. The launcher
 that folder when it sits next to it (offline), or from GitHub releases when it doesn't.
 
 Run after building:  python tools/package.py
+To refresh one app and the launcher:  python tools/package.py --only lyfe-music
 """
 
+import argparse
 import json
 import re
 import shutil
@@ -35,7 +37,9 @@ def extra_files(app_root: Path, upstream: str) -> list[tuple[Path, str]]:
     names = set()
     for wxs in (app_root / "packaging" / "windows").glob("*.wxs"):
         names |= set(re.findall(r"\$\(var\.BinDir\)\\([^\"]+)\"", wxs.read_text(encoding="utf-8")))
-    names = {n for n in names if not n.lower().endswith(".exe")} | {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
+    names = {n for n in names if not n.lower().endswith(".exe")} | {"NOTICE"}
+    if upstream != app_root.name:
+        names.update({"LICENSE-MIT", "LICENSE-APACHE"})
     found = []
     for n in sorted(names):
         if n in RENAMED and (app_root / RENAMED[n]).exists():
@@ -49,19 +53,25 @@ def extra_files(app_root: Path, upstream: str) -> list[tuple[Path, str]]:
     return found
 
 
-def main() -> None:
-    if OUT.exists():
+def main(only: str | None = None) -> None:
+    if only is None and OUT.exists():
         shutil.rmtree(OUT)
-    (OUT / "packages").mkdir(parents=True)
+    (OUT / "packages").mkdir(parents=True, exist_ok=True)
 
     launcher = ROOT / "launcher" / "target" / "release" / "lyfe-studio.exe"
     shutil.copyfile(launcher, OUT / "Lyfe Studio.exe")
     print("launcher: Lyfe Studio.exe")
 
     for app in BRAND["apps"]:
+        if app.get("web"):
+            continue
+        if only is not None and app["id"] != only:
+            continue
         app_root = ROOT / "apps" / app["id"]
         exe = RELEASE / f"{app['exe']}.exe"
         if not exe.exists():
+            if only is not None:
+                raise SystemExit(f"{app['name']}: build {exe.name} first")
             print(f"{app['name']}: not built yet ({exe.name} missing), skipped")
             continue
         version = app_version(app_root)
@@ -76,4 +86,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", choices=[app["id"] for app in BRAND["apps"] if not app.get("web")])
+    main(parser.parse_args().only)

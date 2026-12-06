@@ -8,6 +8,15 @@
   },
   "apps": [
     {
+      "id": "lyfe-synch",
+      "name": "Lyfe Synch",
+      "tagline": "Calendar, goals, finances and notes",
+      "upstream": "lyfe-synch",
+      "exe": "lyfe-synch",
+      "colors": ["#aa97ff", "#6c4fe0"],
+      "web": true
+    },
+    {
       "upstream": "wordcraft",
       "upstream_name": "WordCraft",
       "upstream_bundle": "ai.storyteller.wordcraft",
@@ -172,6 +181,18 @@
       ],
       "file_kind": "Email file",
       "exe": "lyfe-mail"
+    },
+    {
+      "upstream": "lyfe-music",
+      "id": "lyfe-music",
+      "name": "Lyfe Music",
+      "tagline": "Make beats and export WAV audio",
+      "colors": [
+        "#9be7b1",
+        "#2c8b66"
+      ],
+      "extensions": [],
+      "exe": "lyfe-music"
     }
   ]
 }

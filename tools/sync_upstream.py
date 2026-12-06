@@ -68,6 +68,8 @@ def sync(app: dict) -> str:
 
 def main(ids: list[str]) -> None:
     for app in BRAND["apps"]:
+        if app["upstream"] == app["id"]:
+            continue
         if ids and app["id"] not in ids:
             continue
         print(f"{app['name']}: {sync(app)}")

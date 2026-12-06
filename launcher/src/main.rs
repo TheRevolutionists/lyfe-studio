@@ -46,6 +46,10 @@ fn command_line() -> Option<i32> {
         eprintln!("No app called {id}. Apps: {}", brand.apps.iter().map(|a| a.id.as_str()).collect::<Vec<_>>().join(", "));
         return Some(2);
     };
+    if app.web {
+        eprintln!("{} opens in your browser from Lyfe Studio.", app.name);
+        return Some(2);
+    }
     let report = |p: Progress| {
         if let Progress::Working(m) = p {
             println!("{m}");
@@ -306,6 +310,15 @@ impl Launcher {
                     });
                 });
                 ui.add_space(10.0);
+
+                if app.web {
+                    ui.label(RichText::new("Web app").size(13.0).color(DIM));
+                    ui.add_space(10.0);
+                    if ui.add(egui::Button::new(RichText::new("Open in browser").color(Color32::WHITE)).fill(accent)).clicked() {
+                        ui.ctx().open_url(egui::OpenUrl::new_tab(&self.brand.suite.website));
+                    }
+                    return;
+                }
 
                 let status = match (&job, &installed) {
                     (Some(Progress::Working(msg)), _) => RichText::new(msg).color(accent),

@@ -30,7 +30,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = json.loads((ROOT / "brand" / "brand.json").read_text())
 SUITE = BRAND["suite"]
-APPS = BRAND["apps"]
+APPS = [app for app in BRAND["apps"] if app["upstream"] != app["id"]]
 
 TEXT_EXT = {
     ".rs", ".toml", ".wxs", ".wxl", ".wxi", ".ps1", ".json", ".md", ".desktop", ".plist", ".xml",

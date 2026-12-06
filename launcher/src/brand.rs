@@ -20,6 +20,8 @@ pub struct App {
     /// The program's old stem (`wordcraft`), for copies installed before the rename.
     pub upstream: String,
     pub colors: [String; 2],
+    #[serde(default)]
+    pub web: bool,
     /// File types it opens (`.pdf`), registered with Windows on install.
     #[serde(default)]
     pub extensions: Vec<String>,
@@ -44,6 +46,7 @@ impl App {
             "lyfe-pdf" => include_bytes!("../../brand/icons/lyfe-pdf/lyfe-pdf-128.png"),
             "lyfe-film" => include_bytes!("../../brand/icons/lyfe-film/lyfe-film-128.png"),
             "lyfe-mail" => include_bytes!("../../brand/icons/lyfe-mail/lyfe-mail-128.png"),
+            "lyfe-music" => include_bytes!("../../brand/icons/lyfe-music/lyfe-music-128.png"),
             _ => LOGO_PNG,
         }
     }

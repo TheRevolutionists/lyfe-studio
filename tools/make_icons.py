@@ -87,6 +87,8 @@ def write_set(dest: Path, stem: str, big: Image.Image, svg_text: str | None) -> 
 
 def main() -> None:
     for app in BRAND["apps"]:
+        if "glyph" not in app:
+            continue
         c1, c2 = app["colors"]
         big = tile(1024, c1, c2, app["glyph"])
         write_set(OUT / app["id"], app["id"], big, svg(c1, c2, app["glyph"]))
