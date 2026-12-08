@@ -81,8 +81,10 @@ RULES = replacements()
 
 
 def rename_path_part(name: str) -> str:
+    # Same rule as the text replacement: only the bundle id on its own, so a file the code names
+    # "ai.storyteller.soundcraft-nightly.png" keeps that name and the code still finds it.
     for a in APPS:
-        name = name.replace(a["upstream_bundle"], SUITE["bundle_prefix"] + a["id"])
+        name = re.sub(re.escape(a["upstream_bundle"]) + r"(?![\w-])", SUITE["bundle_prefix"] + a["id"], name)
     return name
 
 

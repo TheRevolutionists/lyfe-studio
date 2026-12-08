@@ -12,9 +12,9 @@ updates and opens the apps. It is separate from the Lyfe Sync web/Android app (`
 | Where | What |
 |---|---|
 | `brand/brand.json` | the single list of apps: id, name, program name (`exe`), colours, file types. The launcher compiles it in |
-| `apps/lyfe-music/` | original app, tracked **in this repo** |
-| `apps/<other id>/` | Write, Sheets, Slides, Photo, PDF, Film, Mail: each is **its own git repo** (`TheRevolutionists/<id>`) with branches `main` and `upstream`. This repo ignores them |
+| `apps/<id>/` | Write, Sheets, Slides, Photo, PDF, Film, Mail, Music: each is **its own git repo** (`TheRevolutionists/<id>`) with branches `main` and `upstream`. This repo ignores them |
 | `lyfe-synch` in brand.json | `"web": true`: a card that opens the website, nothing to build or package |
+| `prototypes/lyfe-music-0.3/` | the first, from-scratch Lyfe Music: reference for porting its beat features. Not built or shipped |
 | `upstream/` | untouched clones of the open-source projects. Never edit |
 | `tools/` | `build.ps1`, `package.py`, `release.py`, `sync_upstream.py`; `rebrand.py` + `patches/` made the first copies |
 
@@ -31,7 +31,7 @@ updates and opens the apps. It is separate from the Lyfe Sync web/Android app (`
 - `python tools/rebrand.py --force` on an existing app: it rebuilds `apps/<id>` from upstream and
   **throws away every edit**. Use `tools/sync_upstream.py` to get upstream changes.
 - Remove or edit `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ATTRIBUTION*`, or copyright/SPDX lines.
-  The MIT/Apache licences require them. Lyfe Music has its own NOTICE.
+  The MIT/Apache licences require them.
 - Bring back upstream branding: ArtCraft or UCS Labs names, logos or trademark files, getartcraft.com,
   ArtCraft's Discord, or links/issue trackers at `storytold/*` or `UCSLabs/*`. Links go to
   https://lyfesynch.com or `github.com/TheRevolutionists/<id>`.
@@ -40,6 +40,9 @@ updates and opens the apps. It is separate from the Lyfe Sync web/Android app (`
   (`186120714+TheRevolutionists@users.noreply.github.com`); set it in any new repo.
 - Publish programs built any way but `tools/build.ps1`. It strips this computer's folder paths
   (and Windows user name) out of the binaries; plain `cargo build` leaves thousands in.
+
+Lyfe Music's plan (the DAW spec mapped onto what SoundCraft already does) is
+`apps/lyfe-music/LYFE-ROADMAP.md`; work through its milestones in order.
 
 ## Shipping a change
 

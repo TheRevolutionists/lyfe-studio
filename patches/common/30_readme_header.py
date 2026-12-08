@@ -11,6 +11,7 @@ UPSTREAM_URL = {
     "gridcraft": "https://github.com/storytold/gridcraft",
     "deckcraft": "https://github.com/storytold/deckcraft",
     "photocraft": "https://github.com/storytold/photocraft",
+    "soundcraft": "https://github.com/storytold/soundcraft",
 }
 MARK = "<!-- lyfe-studio-header -->"
 

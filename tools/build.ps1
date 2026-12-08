@@ -27,7 +27,7 @@ $apps = @(
     @{ id = "lyfe-pdf";   pkg = "pdfcraft" },
     @{ id = "lyfe-film";  pkg = "filmcraft" },
     @{ id = "lyfe-mail";  pkg = "mailcraft" },
-    @{ id = "lyfe-music"; pkg = "lyfe-music" }
+    @{ id = "lyfe-music"; pkg = "soundcraft" }
 )
 if (-not $Only -or $Only -contains "launcher") {
     Write-Host "== Lyfe Studio launcher"

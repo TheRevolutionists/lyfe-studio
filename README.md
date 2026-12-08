@@ -9,7 +9,8 @@ kept up to date by the **Lyfe Studio** launcher. It's a separate product from th
 ## Folders
 
 ```
-apps/<id>/  each app's code. Lyfe Music is in this repo. The other apps each have their own repo.
+apps/<id>/  each app's code; each app is its own repo (TheRevolutionists/<id>)
+prototypes/ earlier code kept for reference (Lyfe Music 0.3), not built or shipped
 launcher/   the Lyfe Studio launcher (Rust + egui)
 brand/      brand.json (names, colours, file types) and the icons
 tools/      build.ps1, package.py, release.py (and the one-time rebrand tools)
@@ -65,7 +66,7 @@ file to the right app.
 
 ## Where the apps came from
 
-Lyfe Music is an original Rust app. It has four drum tracks, 16 steps, WAV sample import, and stereo WAV export. It starts with a playable beat made from built-in synthesized samples. Export saves one bar at the current tempo, ready to loop. See [Lyfe Music](apps/lyfe-music/README.md) for its sample formats and build commands.
+Lyfe Music started from SoundCraft, a full open-source DAW, and is becoming the pattern-first studio in the Lyfe Synch DAW spec; its plan is `apps/lyfe-music/LYFE-ROADMAP.md`. The original Lyfe Music 0.3 beat maker is in `prototypes/lyfe-music-0.3/`, the reference for its step sequencer and piano roll.
 
 The apps listed below started as rebranded copies of open-source projects, used under the MIT License or the
 Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE-APACHE` and
@@ -80,12 +81,13 @@ Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE
 | Lyfe PDF | [PdfCraft](https://github.com/storytold/pdfcraft) |
 | Lyfe Film | [FilmCraft](https://github.com/storytold/filmcraft) |
 | Lyfe Mail | [MailCraft](https://github.com/UCSLabs/mailcraft) |
+| Lyfe Music | [SoundCraft](https://github.com/storytold/soundcraft) |
 
 `tools/rebrand.py` (with `patches/`, `tools/setup.ps1` and `upstream/`) made that first copy. Now that
 `apps/<id>` is each app's own code, it won't overwrite an app unless you pass `--force`, which
 would throw your changes away.
 
-Each program is named after its app: `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-photo.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`.
+Each program is named after its app: `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-photo.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`, `lyfe-music.exe`.
 
 ## Not done yet
 

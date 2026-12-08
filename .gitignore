@@ -1,9 +1,8 @@
 /upstream/
 /apps/*
-!/apps/lyfe-music/
-/apps/lyfe-music/target/
 /target/
 /dist/
 /launcher/target/
 __pycache__/
 /apps/.*.git/
+/prototypes/*/target/
