@@ -80,6 +80,12 @@ def main(only: str | None = None) -> None:
             z.write(exe, exe.name)
             for src, name in extra_files(app_root, app["upstream"]):
                 z.write(src, name)
+            # Recorded instruments (Lyfe Music): already Ogg-compressed, so stored as they are.
+            sounds = app_root / "assets" / "sounds"
+            if sounds.is_dir():
+                for f in sorted(sounds.rglob("*")):
+                    if f.is_file():
+                        z.write(f, "sounds/" + f.relative_to(sounds).as_posix(), zipfile.ZIP_STORED if f.suffix == ".ogg" else zipfile.ZIP_DEFLATED)
             z.writestr("version.txt", version)
         print(f"{app['name']}: {dest.name} ({dest.stat().st_size // (1 << 20)} MB, version {version})")
 
