@@ -3,6 +3,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agreement;
 mod brand;
 mod install;
 
@@ -77,7 +78,8 @@ fn main() -> eframe::Result {
     let mut pending: Option<String> = None;
     if let Some(arg) = std::env::args_os().nth(1) {
         let path = std::path::PathBuf::from(arg);
-        if path.is_file() {
+        // Files only go straight to an app once this PC has agreed to the license; otherwise the window opens first.
+        if path.is_file() && agreement::accepted() {
             let brand = brand::load();
             let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
             match install::app_for_file(&brand.apps, &path) {
@@ -114,6 +116,8 @@ struct Launcher {
     installed_launcher: bool,
     /// Newest versions on GitHub (versions.json), once the background check answers.
     latest: Arc<Mutex<HashMap<String, String>>>,
+    /// The license boxes while this PC has not agreed yet; `None` once it has.
+    agree: Option<[bool; 3]>,
 }
 
 /// The job key (and versions.json key) for the launcher itself.
@@ -165,7 +169,65 @@ impl Launcher {
             banner: pending.map(|m| (m, false)),
             installed_launcher: install::launcher_is_installed(),
             latest,
+            agree: (!agreement::accepted()).then_some([false; 3]),
         }
+    }
+
+    /// The license agreement shown instead of the apps until every box is ticked and accepted.
+    fn agreement(&mut self, ui: &mut egui::Ui) {
+        let Some(mut boxes) = self.agree else { return };
+        let mut accepted = false;
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            egui::Frame::new()
+                .fill(CARD)
+                .stroke(Stroke::new(1.0, CARD_EDGE))
+                .corner_radius(CornerRadius::same(16))
+                .inner_margin(Margin::same(22))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(RichText::new("License agreement").size(20.0).strong().color(TEXT));
+                    ui.add_space(6.0);
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(format!(
+                                "Lyfe Studio is made by {}. Before you install or use any Lyfe Studio app, please read the Terms of Service and Privacy Policy and tick each box.",
+                                agreement::COMPANY
+                            ))
+                            .color(DIM),
+                        )
+                        .wrap(),
+                    );
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        ui.hyperlink_to("Terms of Service", agreement::TERMS_URL);
+                        ui.label(RichText::new("·").color(DIM));
+                        ui.hyperlink_to("Privacy Policy", agreement::PRIVACY_URL);
+                    });
+                    ui.add_space(14.0);
+                    for (ticked, text) in boxes.iter_mut().zip(agreement::BOXES) {
+                        ui.horizontal_top(|ui| {
+                            ui.checkbox(ticked, "");
+                            ui.add(egui::Label::new(RichText::new(text).color(TEXT)).wrap());
+                        });
+                        ui.add_space(8.0);
+                    }
+                    ui.add_space(8.0);
+                    let all = boxes.iter().all(|b| *b);
+                    ui.horizontal(|ui| {
+                        let agree = egui::Button::new(RichText::new("Agree and continue").color(Color32::WHITE)).fill(ACCENT);
+                        if ui.add_enabled(all, agree).clicked() {
+                            match agreement::accept() {
+                                Ok(()) => accepted = true,
+                                Err(e) => self.banner = Some((format!("Couldn't save your agreement: {e}"), true)),
+                            }
+                        }
+                        if ui.button("I don't agree — quit").clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                    });
+                });
+        });
+        self.agree = (!accepted).then_some(boxes);
     }
 
     fn start(&self, ctx: &egui::Context, app: &App, uninstall: bool) {
@@ -370,6 +432,14 @@ impl eframe::App for Launcher {
             .show(ui, |ui| {
                 self.header(ui);
                 ui.add_space(18.0);
+                if self.agree.is_some() {
+                    if let Some((msg, error)) = &self.banner {
+                        ui.colored_label(if *error { DANGER } else { DIM }, msg);
+                        ui.add_space(8.0);
+                    }
+                    self.agreement(ui);
+                    return;
+                }
                 self.update_banner(ui);
                 self.install_banner(ui);
                 if let Some((msg, error)) = &self.banner {
