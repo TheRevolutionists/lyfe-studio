@@ -17,7 +17,7 @@
         "#aa97ff",
         "#6c4fe0"
       ],
-      "web": true
+      "extensions": []
     },
     {
       "upstream": "wordcraft",

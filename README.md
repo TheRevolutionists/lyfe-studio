@@ -1,6 +1,6 @@
 # Lyfe Studio
 
-Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe Photo**, **Lyfe PDF**, **Lyfe Film**, **Lyfe Mail** and **Lyfe Music**, installed and
+Lyfe Sync's desktop app suite: **Lyfe Write**, **Lyfe Sheets**, **Lyfe Slides**, **Lyfe Photo**, **Lyfe PDF**, **Lyfe Film**, **Lyfe Mail**, **Lyfe Music** and **Lyfe Synch** (the web app in its own window), installed and
 kept up to date by the **Lyfe Studio** launcher. It's a separate product from the Lyfe Sync web and Android app.
 
 **People download one file:** `LyfeStudioSetup.exe` from the
@@ -87,7 +87,9 @@ Apache License 2.0. The licences require that each app's `LICENSE-MIT`, `LICENSE
 `apps/<id>` is each app's own code, it won't overwrite an app unless you pass `--force`, which
 would throw your changes away.
 
-Each program is named after its app: `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-photo.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`, `lyfe-music.exe`.
+Lyfe Synch (`apps/lyfe-synch`) is our own code: a small window around lyfesynch.com, using the WebView2 that comes with Windows.
+
+Each program is named after its app: `lyfe-synch.exe`, `lyfe-write.exe`, `lyfe-sheets.exe`, `lyfe-slides.exe`, `lyfe-photo.exe`, `lyfe-pdf.exe`, `lyfe-film.exe`, `lyfe-mail.exe`, `lyfe-music.exe`.
 
 ## Not done yet
 

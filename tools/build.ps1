@@ -20,6 +20,7 @@ $env:CARGO_ENCODED_RUSTFLAGS = (@(
 $env:CFLAGS = "/d1trimfile:$env:USERPROFILE\"
 $env:CXXFLAGS = $env:CFLAGS
 $apps = @(
+    @{ id = "lyfe-synch"; pkg = "lyfe-synch" },
     @{ id = "lyfe-write"; pkg = "wordcraft" },
     @{ id = "lyfe-sheets"; pkg = "gridcraft" },
     @{ id = "lyfe-slides"; pkg = "deckcraft" },

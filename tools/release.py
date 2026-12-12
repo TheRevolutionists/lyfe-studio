@@ -58,8 +58,6 @@ def main() -> None:
 
     lines = []
     for app in BRAND["apps"]:
-        if app.get("web"):
-            continue
         src = PACKAGES / f"{app['id']}-windows-x64.zip"
         if not src.exists():
             raise SystemExit(f"{app['name']}: no package. Run tools/package.py first.")

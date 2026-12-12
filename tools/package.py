@@ -63,8 +63,6 @@ def main(only: str | None = None) -> None:
     print("launcher: Lyfe Studio.exe")
 
     for app in BRAND["apps"]:
-        if app.get("web"):
-            continue
         if only is not None and app["id"] != only:
             continue
         app_root = ROOT / "apps" / app["id"]
@@ -93,5 +91,5 @@ def main(only: str | None = None) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=[app["id"] for app in BRAND["apps"] if not app.get("web")])
+    parser.add_argument("--only", choices=[app["id"] for app in BRAND["apps"]])
     main(parser.parse_args().only)

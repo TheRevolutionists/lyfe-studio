@@ -13,7 +13,7 @@ updates and opens the apps. It is separate from the Lyfe Sync web/Android app (`
 |---|---|
 | `brand/brand.json` | the single list of apps: id, name, program name (`exe`), colours, file types. The launcher compiles it in |
 | `apps/<id>/` | Write, Sheets, Slides, Photo, PDF, Film, Mail, Music: each is **its own git repo** (`TheRevolutionists/<id>`) with branches `main` and `upstream`. This repo ignores them |
-| `lyfe-synch` in brand.json | `"web": true`: a card that opens the website, nothing to build or package |
+| `apps/lyfe-synch/` | our own small program (Rust, tao + wry), not from an open-source project: lyfesynch.com in its own window. The website updates it; release it only when the window itself changes |
 | `prototypes/lyfe-music-0.3/` | the first, from-scratch Lyfe Music: reference for porting its beat features. Not built or shipped |
 | `upstream/` | untouched clones of the open-source projects. Never edit |
 | `tools/` | `build.ps1`, `package.py`, `release.py`, `sync_upstream.py`; `rebrand.py` + `patches/` made the first copies |
